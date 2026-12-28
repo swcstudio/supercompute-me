@@ -54,14 +54,14 @@ def main():
             return True
         if p == "000_foundations/FRAMEWORK.json":
             return True
-        if p.startswith("000_foundations/") and p.endswith(".md") and "/" not in p[len("000_foundations/"):]:
+        if p.startswith("000_foundations/") and p.endswith(".md") and len(p) > len("000_foundations/.md") and "/" not in p[len("000_foundations/"):]:
             return True
         if p.startswith("000_foundations/levels/"):
             rest = p[len("000_foundations/levels/"):]
             seg = rest[:-len("/LEVEL.json")] if rest.endswith("/LEVEL.json") else ""
             if seg and "/" not in seg:
                 return True
-        if p.startswith("000_foundations/meta/") and p.endswith(".json") and "/" not in p[len("000_foundations/meta/"):]:
+        if p.startswith("000_foundations/meta/") and p.endswith(".json") and len(p) > len("000_foundations/meta/.json") and "/" not in p[len("000_foundations/meta/"):]:
             return True
         return False
 
