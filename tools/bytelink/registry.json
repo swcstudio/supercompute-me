@@ -1,12 +1,12 @@
 {
  "kind": "cognitiveos-qr-byte-link",
- "version": 1,
+ "version": 2,
  "repo": "supercompute",
- "head": "fc99ee43ebc993776da34ad3de2ae1259a70424d",
- "leaf_rule": "sha256 over git stored bytes (cat-file), raw, no normalisation",
- "merkle_rule": "leaves sorted by path; parent = sha256(left||right) over raw hash bytes; odd leaf promoted unchanged",
+ "head": "531e2b4bda2aef905ac2271359165ae0e4777b35",
+ "leaf_rule": "entry sha256 = sha256 over git stored bytes (cat-file), raw, no normalisation; tree leaf = sha256(tag 'bytelink-leaf' + NUL + path + NUL + entry sha256 raw bytes) \u2014 path-bound, domain-separated",
+ "merkle_rule": "tree leaves sorted by path; parent = sha256(tag 'bytelink-node' + NUL + left + right) over raw hash bytes; odd leaf promoted unchanged",
  "count": 55,
- "merkle_root": "2bdf020518471022d7f9d4a9e584b8adf0cb10d33e009c783584759023bc7946",
+ "merkle_root": "e6439b5e43085dadf78cbfd0f0bf5d5039e3495ed2225d67b3a9deb89006ded9",
  "entries": [
   {
    "path": "000_foundations/00_CONCEPTUAL_FRAMEWORKS.md",
