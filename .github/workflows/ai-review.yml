@@ -54,7 +54,7 @@ jobs:
       - name: Get PR details
         if: steps.key.outputs.enabled == 'true'
         id: pr
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             const prNumber = context.payload.pull_request?.number || ${{ github.event.inputs.pr_number || 0 }};
@@ -87,7 +87,7 @@ jobs:
       - name: Perform AI review
         if: steps.key.outputs.enabled == 'true'
         id: review
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           PR_TITLE: ${{ steps.pr.outputs.pr_title }}
@@ -185,7 +185,7 @@ jobs:
 
       - name: Post review comments
         if: steps.key.outputs.enabled == 'true'
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             const prNumber = ${{ steps.pr.outputs.pr_number }};
@@ -248,7 +248,7 @@ jobs:
 
       - name: Analyze code patterns
         id: patterns
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             const prNumber = context.payload.pull_request?.number;
@@ -306,7 +306,7 @@ jobs:
             return patterns;
 
       - name: Create check run
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             const patterns = ${{ steps.patterns.outputs.result }};
@@ -357,7 +357,7 @@ jobs:
 
       - name: Generate improvement suggestions
         if: steps.key.outputs.enabled == 'true'
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         with:

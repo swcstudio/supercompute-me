@@ -1,0 +1,342 @@
+{
+ "kind": "cognitiveos-qr-byte-link",
+ "version": 2,
+ "repo": "supercompute",
+ "head": "531e2b4bda2aef905ac2271359165ae0e4777b35",
+ "leaf_rule": "entry sha256 = sha256 over git stored bytes (cat-file), raw, no normalisation; tree leaf = sha256(tag 'bytelink-leaf' + NUL + path + NUL + entry sha256 raw bytes) \u2014 path-bound, domain-separated",
+ "merkle_rule": "tree leaves sorted by path; parent = sha256(tag 'bytelink-node' + NUL + left + right) over raw hash bytes; odd leaf promoted unchanged",
+ "count": 55,
+ "merkle_root": "e6439b5e43085dadf78cbfd0f0bf5d5039e3495ed2225d67b3a9deb89006ded9",
+ "entries": [
+  {
+   "path": "000_foundations/00_CONCEPTUAL_FRAMEWORKS.md",
+   "blob": "97ea0f1ddfb0e09945eb75b8a9cfdebd76d893f2",
+   "bytes": 13873,
+   "sha256": "30b6611dde42fb6fbe4562067f0abc70e66bd8799fffbba05439707a5c3b5fc8"
+  },
+  {
+   "path": "000_foundations/00_IMPLEMENTATION_PATTERNS.md",
+   "blob": "d37dcd5c9150bf85554197b47dfe3124d2d2cbab",
+   "bytes": 16824,
+   "sha256": "2e669ae9043e577c5bb937ca25129a69623317cb7494150616f0a1f6911ac91e"
+  },
+  {
+   "path": "000_foundations/00_MEMORIES.md",
+   "blob": "8bfed86fe35e63fcf03926de89c110ba7c3e905b",
+   "bytes": 81947,
+   "sha256": "3cd90f4f554b7b4fcc3ad4e6ddde6430e069c183876256a41e4e5a49558af1fb"
+  },
+  {
+   "path": "000_foundations/00_README.md",
+   "blob": "c852548eddd8b5118b0267c68844b0e067911e89",
+   "bytes": 7876,
+   "sha256": "b6d3e4095325df1ab494c98a19549faa56ea1d3911b9182a5b18b46793fcb2b4"
+  },
+  {
+   "path": "000_foundations/00_WELCOME.md",
+   "blob": "334cd58c4e90bb0e5206606c7c34fbbc104072f7",
+   "bytes": 43201,
+   "sha256": "ed6773434c0dc684b92323db8f5bc0934996f98e0960cdc2c666c4407754286c"
+  },
+  {
+   "path": "000_foundations/01_seeds_quantum_genesis.md",
+   "blob": "c7850127d375cf4f372457082fb3052aa7856ef0",
+   "bytes": 104536,
+   "sha256": "bcce72f2a2834b7e2d1c4891fdb97770cff5a704a991dd081dbf8591b5401269"
+  },
+  {
+   "path": "000_foundations/02_mycorrhizal_networks.md",
+   "blob": "fb9ba8e8de858662fc248ed657564d5ee6563b8e",
+   "bytes": 88182,
+   "sha256": "cf8f3e0cbca475eac7214c9d35b5c605fbe66d641e452e4cc929bfbcd5142676"
+  },
+  {
+   "path": "000_foundations/03_saplings_growth_trajectories.md",
+   "blob": "61281bce3bb91bf1f2d89706f8cbdcbc9947d88d",
+   "bytes": 105255,
+   "sha256": "250186fb12863dd8aec87ef25f9fb05720c575d4c0a41a9bb52bc80d737cdf99"
+  },
+  {
+   "path": "000_foundations/04_mature_trees_canopy_intelligence.md",
+   "blob": "27e7b3421041fbf233f30c7d3d61ed2694627f04",
+   "bytes": 125801,
+   "sha256": "2fa287ce965ff36823372c8ec6d77c10553938bc4cebc3999c4d9ace84ef3db2"
+  },
+  {
+   "path": "000_foundations/05_ecosystem_services.md",
+   "blob": "f8eab53c947011d472589f678e6b738dd3658f9e",
+   "bytes": 42883,
+   "sha256": "e6f76d7058c231787c48b8cd66b92907bbfa256b08db4b4e83a3546a3ab0c73c"
+  },
+  {
+   "path": "000_foundations/06_enterprise_forests.md",
+   "blob": "47d2b189d07e1f0736f231a5f2e6a173677ec59e",
+   "bytes": 70816,
+   "sha256": "db2f4a36ee82dcf56ad5a63f270f7432445bbe3d39c8cbcfee66d5715b98e930"
+  },
+  {
+   "path": "000_foundations/07_genetic_programming.md",
+   "blob": "938db1cff3797d6b7e0bb8cbac4412ceeb124db2",
+   "bytes": 117351,
+   "sha256": "394d4d363d9858ac9404677fbb1a3fe5f76a762f885c98d5ad3e495a31046d24"
+  },
+  {
+   "path": "000_foundations/08_quantum_fields.md",
+   "blob": "35645be6b77346456d6bd7d090af7ecdd839b2ad",
+   "bytes": 59769,
+   "sha256": "8796960805cec56af4e23812591f66ca0b88b61a6061cd95dcf4d29ad6688901"
+  },
+  {
+   "path": "000_foundations/09_ancestral_memory.md",
+   "blob": "563274a4bc40bba986ae204cdca9b046ad312316",
+   "bytes": 65746,
+   "sha256": "4871a1dbb7bcd663d05d36e3bf022d98b4e94765f14f887dc0a801a8e0385da4"
+  },
+  {
+   "path": "000_foundations/10_planetary_harmonics.md",
+   "blob": "1990bcd27f4b2a7f3d407c0a2b101f3a93055f37",
+   "bytes": 132192,
+   "sha256": "5fea33588a4dc0737196568dec721d956a21286e435d99750a594adfcf71f3bb"
+  },
+  {
+   "path": "000_foundations/11_savant-propation.md",
+   "blob": "b69f53ced7ddb97c452daa1c2c592151ea9618b7",
+   "bytes": 94152,
+   "sha256": "e629f772d4f41bbe0c8a6721b74458dbbfe8ebb27340cf004bce91d978f0dd5f"
+  },
+  {
+   "path": "000_foundations/12_heuristics.md",
+   "blob": "4680d60d7ccd57811db280b3d750d353209f6fb7",
+   "bytes": 65754,
+   "sha256": "596a20732fc61f9164bedcbbd507d6f33476d5443f50e0f26bf1e6cfe4dd2474"
+  },
+  {
+   "path": "000_foundations/13_quantum_consciousness.md",
+   "blob": "b41ebb8471bd2c8057759abd7cd821d85d6c2957",
+   "bytes": 45534,
+   "sha256": "475d56d934d162366b62ff1c9c0498901e1d27e6cea9c5471a3cc14ea7807993"
+  },
+  {
+   "path": "000_foundations/14_the-burden-of-knowledge.md",
+   "blob": "701a183a8b7072ab42179e9d1d58438384a884c1",
+   "bytes": 57622,
+   "sha256": "602bbfae72c49511250f77fb1cc5cecbedafeb19170fbd0e48b2b97d2ff31784"
+  },
+  {
+   "path": "000_foundations/15_double-dimensional-decentralisation.md",
+   "blob": "0bccc72a5303995125d91df9f32a4bb6d93a9e7b",
+   "bytes": 152849,
+   "sha256": "b715e66d6a5c9a3e94dbaed5b05d9b7d83229b453b552cbc0b3d4ca133268816"
+  },
+  {
+   "path": "000_foundations/16_gravimetric-computational-loops.md",
+   "blob": "3d80d998ccf2f16800e02f116655d451d3e76331",
+   "bytes": 78197,
+   "sha256": "6e8257e73276c190299f75c4a136d7d07bb7640129fa9fcd3c321d07e4b50d34"
+  },
+  {
+   "path": "000_foundations/17_gravity-forest-manifestation.md",
+   "blob": "f8627fa343431107fc54d43e78fe4481b51e5079",
+   "bytes": 93489,
+   "sha256": "4cc2631549ab45fdf05bb2bb790a21540b1c47638a8068d84a8e331d5bdfb8bd"
+  },
+  {
+   "path": "000_foundations/18_holonovel-tokenization.md",
+   "blob": "941e306e324a03571592a17efe65fba660a2df2a",
+   "bytes": 84368,
+   "sha256": "c55c9cf04990936270a11c007ca552cc6b6c990035b5fd27cd6d02874df68988"
+  },
+  {
+   "path": "000_foundations/19_meta-multiversing-mixed-reality.md",
+   "blob": "ee20e5d117bd1900f3a672b46656c75b78167713",
+   "bytes": 41651,
+   "sha256": "7847f657955d5c53d23b79b628c8ec50d4f51a532c6c2086cafd399af16c3048"
+  },
+  {
+   "path": "000_foundations/20_from-alpha-through-omega.md",
+   "blob": "c19d9beb71c5bb368864e00ec80a1252b440ae59",
+   "bytes": 97281,
+   "sha256": "63490c270d352de92a522bed672ced9f499df6b3b1a7536a13354f0f59285f3f"
+  },
+  {
+   "path": "000_foundations/21_applied_scientific_programming.md",
+   "blob": "b793747ecde618ecfb7155aebd1ae3be5ed918ad",
+   "bytes": 10401,
+   "sha256": "8a449837b027d435761c4545f62280cced10dd43370cb3c573f53e056cb7ba8a"
+  },
+  {
+   "path": "000_foundations/FRAMEWORK.json",
+   "blob": "974aeb417bc53aeae81d02ec1eaffd3629938842",
+   "bytes": 12390,
+   "sha256": "303516d6606bab76eafe96a84152e8175ab7c24e182691559ad2d8b2c98eca9f"
+  },
+  {
+   "path": "000_foundations/UPGRADE_COMPLETE.md",
+   "blob": "7cc6e9005c61e65432d6c0496a4e2581dac51a2f",
+   "bytes": 6842,
+   "sha256": "80169b967f6d99514f4f9c1542b4d35c6c963ac6f5ec94e07acb0a557c5c855c"
+  },
+  {
+   "path": "000_foundations/levels/01-seeds-quantum-genesis/LEVEL.json",
+   "blob": "619d507923d23e6cb359ca483945a0186ff39a0a",
+   "bytes": 5984,
+   "sha256": "670aa5364a86203660a57a90de971ce064393c1cf6d9c98d46c1a95d51f47af1"
+  },
+  {
+   "path": "000_foundations/levels/02-mycorrhizal-networks/LEVEL.json",
+   "blob": "f5901661ad2e04a048d690b553bf313903c16475",
+   "bytes": 4713,
+   "sha256": "a1019264894f2feec47b2efea3ec64545aed3b75f3ec8bc4180de6de1a318479"
+  },
+  {
+   "path": "000_foundations/levels/03-saplings-growth-trajectories/LEVEL.json",
+   "blob": "757a2c238ffd4962fb5ed26bf7b9612cce32d420",
+   "bytes": 4136,
+   "sha256": "d1fc024221e687b8373a88bb01399bb5cb626e9a9d98b246857a3f39b2f307c9"
+  },
+  {
+   "path": "000_foundations/levels/04-mature-trees-canopy-intelligence/LEVEL.json",
+   "blob": "38681098beb93aa51e92a5726456b99bc7b21d3c",
+   "bytes": 4939,
+   "sha256": "d126223208b994bd49a53726dcbbef0ad539cceaf745c9f1ad6694aae41f4ff5"
+  },
+  {
+   "path": "000_foundations/levels/05-ecosystem-services/LEVEL.json",
+   "blob": "df63abaee8f3182196f9a734b6be2091076e215a",
+   "bytes": 3726,
+   "sha256": "e0be3476397efc4e339203942d94bbbe8385f8e2315f3f4d49bca3eb8adb4da3"
+  },
+  {
+   "path": "000_foundations/levels/06-enterprise-forests/LEVEL.json",
+   "blob": "18cc8f2b9b1e59faccdd9007b0398b02c5b0c02e",
+   "bytes": 4866,
+   "sha256": "2fd5bd396a8b67ab29b03ead8c910b04c1cba4fa32c31b6567bb769d618a45fb"
+  },
+  {
+   "path": "000_foundations/levels/07-genetic-programming/LEVEL.json",
+   "blob": "776e9fa312f0e590ee4e2758777aeabed639dc65",
+   "bytes": 4648,
+   "sha256": "867b9311e9a49b73673a45a93697fc9bc0105ecd5a9230af8ae7ec7443726d27"
+  },
+  {
+   "path": "000_foundations/levels/08-quantum-field-dynamics/LEVEL.json",
+   "blob": "d0d51d2d3d990fabcbfcfa2516f42827b744176c",
+   "bytes": 8517,
+   "sha256": "d32b8853737279045c6072107c8ab808e3cade40b05f21d0635aa903cd59469c"
+  },
+  {
+   "path": "000_foundations/levels/09-ancestral-memory/LEVEL.json",
+   "blob": "e34b6574bf591e62c6d2bc8cf0529e21860d23d1",
+   "bytes": 7674,
+   "sha256": "274bd1e4553e9fb154e93043331970f4eed009dd5b6541a2db0e3959270aa1c6"
+  },
+  {
+   "path": "000_foundations/levels/10-planetary-harmonics/LEVEL.json",
+   "blob": "32869fd5064c457a8d48b53fd52c32b62f21cda7",
+   "bytes": 7053,
+   "sha256": "2fa5e294d0c1672bff4d683b324c9f06efa65829310e6969d01a8bbdde86aa1c"
+  },
+  {
+   "path": "000_foundations/levels/11-emergent-superintelligence/LEVEL.json",
+   "blob": "9791fa730bb405a3b74670ed7c9200730601de43",
+   "bytes": 8664,
+   "sha256": "4f7ffd8842baa9028597697339466615fbe2967389dfe709899a0690079283c7"
+  },
+  {
+   "path": "000_foundations/levels/12-universal-language/LEVEL.json",
+   "blob": "5955f7b6ade853e76a7f1a94ae831c1e0103228a",
+   "bytes": 7205,
+   "sha256": "6921f70d625ea441f67f8fe2c917d12799d7bcca8a23d2c909661f49258e87fd"
+  },
+  {
+   "path": "000_foundations/levels/13-quantum-consciousness/LEVEL.json",
+   "blob": "573d55b9ff287c67b0a3fd3aa9f3befdb381e5df",
+   "bytes": 7016,
+   "sha256": "1bbe7baa4fc6bac90c502d26a3fdd993f13b5a0163e2f63aa3b5242e04af2e38"
+  },
+  {
+   "path": "000_foundations/levels/14-theory-of-everything/LEVEL.json",
+   "blob": "d537a396c5b615deaa12fe3f5d2933f2c5d86e84",
+   "bytes": 6370,
+   "sha256": "d6ddb740913938117d3bc26a4e0d065b179ddfcddfa827ec0ba3a8743f3d53f5"
+  },
+  {
+   "path": "000_foundations/levels/15-string-theory/LEVEL.json",
+   "blob": "700a64f5f3a0bb9f72184ae5e81dd6b9efa596d4",
+   "bytes": 4750,
+   "sha256": "2071c44b5d75a790529c8f654ffb4e6b84c56c83d8174a9c503add13e022aad3"
+  },
+  {
+   "path": "000_foundations/levels/16-loop-quantum-gravity/LEVEL.json",
+   "blob": "eab889877f4da0dab8a450f9c578be34b62a97ad",
+   "bytes": 4707,
+   "sha256": "41f97e394be33efc1725516952b95d414756f33039c44a29d9851b819357b5ac"
+  },
+  {
+   "path": "000_foundations/levels/17-quantum-gravity/LEVEL.json",
+   "blob": "6758cb24e3985536e68a312e7e224437d0f710f9",
+   "bytes": 5301,
+   "sha256": "20e926cdf8fed8d412cb6201f03f8332198f2e75a4824cdb4f70145c896a9451"
+  },
+  {
+   "path": "000_foundations/levels/18-holographic-principle/LEVEL.json",
+   "blob": "c78b453ce95b7ebcaaeb033a8c5bc22164ed8d22",
+   "bytes": 4944,
+   "sha256": "69bce2b71931f1b9003bfea2206d6187abe887744c533d230d484d0add62edf6"
+  },
+  {
+   "path": "000_foundations/levels/19-meta-multiversing-mixed-reality/LEVEL.json",
+   "blob": "e2311dd0627c1aa2d401771a7dd2cefeacc6d1fc",
+   "bytes": 5032,
+   "sha256": "ee6058a0cc8e24b5cc109fdf490074372c719b7cc35bbe795a2bf47fa35cc7dc"
+  },
+  {
+   "path": "000_foundations/levels/20-omega-point/LEVEL.json",
+   "blob": "20d10d36750f70852a83474971e5213c011cf13b",
+   "bytes": 5311,
+   "sha256": "522fd3a12dd30fafe96bf279152df36003deee663aaa08c489ef3bea501da441"
+  },
+  {
+   "path": "000_foundations/levels/21-applied-scientific-programming/LEVEL.json",
+   "blob": "2148df89f327626e88528172ea68926b37be9437",
+   "bytes": 4820,
+   "sha256": "9b415d30d6188be49b4104c9ca9e14e93fd55fe4029af5549c75ff2640ddbaa2"
+  },
+  {
+   "path": "000_foundations/meta/cognitiveos.json",
+   "blob": "1d7d13ce17f6de5ca0ec05f9aa4202e732fe884f",
+   "bytes": 18372,
+   "sha256": "c7dcd4615fbc8832b6c6db0ce25827bea52dbc5d0ecf7adb15479b9f86025832"
+  },
+  {
+   "path": "000_foundations/meta/etd.json",
+   "blob": "d61b5c48679863b2733c5f37ac039589e7869a7d",
+   "bytes": 36643,
+   "sha256": "5fefdcaa23ead085d127a144cde22730c49e962eeeaf710511ef94a588bdb959"
+  },
+  {
+   "path": "000_foundations/meta/julia-disposition.json",
+   "blob": "8a7d9cf686ea279645fc26b7451aaa01a466a587",
+   "bytes": 27982,
+   "sha256": "f530448aeb9997474c9d0bc41bfacfbbc9989da695f4914fdcd4fc927b0d3a9e"
+  },
+  {
+   "path": "000_foundations/meta/provenance.json",
+   "blob": "e08f2e2209688ad66c40148f535e966efa47ebcd",
+   "bytes": 48155,
+   "sha256": "f272be30b234c40e72188df7f0c1a015bdddd07a57bc132a8edde586b2dbbbc4"
+  },
+  {
+   "path": "000_foundations/meta/tag-registry.json",
+   "blob": "953cc9924be2d5095a860a610c1fccbdac69ebc7",
+   "bytes": 64875,
+   "sha256": "2b3da93fbc0577c25044d6c84a215ed40ab18683bcb1f6c5e80133e10ca76e98"
+  },
+  {
+   "path": "CLAUDE.md",
+   "blob": "04fcc406bb27882ee68b2504227e4bd1ecb9de50",
+   "bytes": 78258,
+   "sha256": "d5ea9805b6ee68f2aec1aab12476dd808d1e93c7dac36ab346c45d8323f24e6f"
+  }
+ ]
+}

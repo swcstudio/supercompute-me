@@ -68,7 +68,7 @@ jobs:
     env:
       # Pinned reviewer source: a 40-hex commit of swcstudiospace/ultrathink
       # whose src/ship/muse-ci.ts grades this repository. Never a branch.
-      REVIEWER_REF: "29b965a4ee434c843748111366400df46593fd42"
+      REVIEWER_REF: "d88edb35086d20a50f5220ab277cd56d753d76ef"
       # Three-bot hierarchy driver (ultrathink PRs #499+#500, merged 2026-12-10,
       # live-proven on PR #500): Muse > Qwen > OpenRouter on any failure.
     steps:
@@ -336,8 +336,22 @@ jobs:
           ULTRATHINK_REVIEW_HIERARCHY: "on"
           ULTRATHINK_OPENROUTER_MODEL: ${{ vars.ULTRATHINK_OPENROUTER_MODEL || 'meta/muse-ember-1.1:free' }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          # Five-bot hierarchy: Muse > Claude > DeepSeek > Qwen > OpenRouter. Claude
+          # and DeepSeek call their APIs; a leg whose secret is absent skips cleanly,
+          # so this lands safely before the org secrets are granted to a repo.
+          MUSE_SECURITY_AI_HIERARCHY: "on"
+          ULTRATHINK_CLAUDE_REVIEW_MODEL: ${{ vars.ULTRATHINK_CLAUDE_REVIEW_MODEL || 'claude-haiku-5-5' }}
+          ULTRATHINK_DEEPSEEK_REVIEW_MODEL: ${{ vars.ULTRATHINK_DEEPSEEK_REVIEW_MODEL || 'deepseek-v4-flash-vision-exp' }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
           SUBSTRATE_URL: ${{ secrets.SUBSTRATE_URL }}
           SUBSTRATE_TOKEN: ${{ secrets.SUBSTRATE_TOKEN }}
           ULTRATHINK_CI_UPLIFT: "on"
           MUSE_PANEL_SECRET: ${{ secrets.MUSE_PANEL_SECRET }}
-        run: bun ./.muse-reviewer/src/ship/muse-ci.ts
+        run: |
+          set -euo pipefail
+          # cwd is the PR tree, whose bunfig.toml (`preload` runs code) and .env files Bun would load
+          # into this step beside every secret above. --config names an empty bunfig.toml instead,
+          # --env-file=/dev/null skips the .env files and --no-install stops Bun fetching packages.
+          : > "$RUNNER_TEMP/bunfig.toml"
+          bun --config="$RUNNER_TEMP/bunfig.toml" --env-file=/dev/null --no-install ./.muse-reviewer/src/ship/muse-ci.ts

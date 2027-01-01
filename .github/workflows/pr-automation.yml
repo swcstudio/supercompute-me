@@ -26,7 +26,7 @@ jobs:
           configuration-path: .github/labeler.yml
 
       - name: Label based on PR size
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             const { data: pr } = await github.rest.pulls.get({
@@ -73,7 +73,7 @@ jobs:
     if: github.event_name == 'pull_request_target'
     steps:
       - name: Validate PR title
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             const pr = context.payload.pull_request;
@@ -88,7 +88,7 @@ jobs:
             }
 
       - name: Check PR description
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             const pr = context.payload.pull_request;
@@ -121,7 +121,7 @@ jobs:
     if: github.event_name == 'pull_request_target'
     steps:
       - name: Check merge conflicts
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             const pr = context.payload.pull_request;
@@ -160,7 +160,7 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || github.event.schedule
     steps:
       - name: Mark stale PRs
-        uses: actions/stale@v9
+        uses: actions/stale@v11
         with:
           repo-token: ${{ secrets.GITHUB_TOKEN }}
           stale-pr-message: 'This PR has been inactive for 30 days. It will be closed in 7 days if there is no activity.'
@@ -180,7 +180,7 @@ jobs:
       github.event.pull_request.user.login == 'dependabot[bot]'
     steps:
       - name: Auto merge Dependabot PRs
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             const pr = context.payload.pull_request;
@@ -211,7 +211,7 @@ jobs:
     if: github.event_name == 'pull_request_target' && github.event.action == 'closed' && github.event.pull_request.merged
     steps:
       - name: Calculate PR metrics
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             const pr = context.payload.pull_request;
