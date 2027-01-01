@@ -69,12 +69,12 @@ jobs:
           
           echo "pr_number=$PR_NUMBER" >> $GITHUB_OUTPUT
           
-          # Get PR diff. GitHub refuses diffs over 300 files, so fall back to
-          # the per-file patches from the file list.
+          # GitHub refuses diffs over 300 files. The fallback rebuilds the file
+          # headers, which the per-file patches leave out.
           if ! gh pr diff $PR_NUMBER > pr-diff.txt; then
             echo "::notice::Full diff unavailable; reviewing per-file patches instead."
             gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files?per_page=100" \
-              --jq '.[] | "--- \(.filename) (\(.status))\n\(.patch // "")"' > pr-diff.txt
+              --jq '.[] | "diff --git a/\(.previous_filename // .filename) b/\(.filename) (\(.status))\n--- a/\(.previous_filename // .filename)\n+++ b/\(.filename)\n\(.patch // "(no patch: binary, renamed or too large)")"' > pr-diff.txt
           fi
           
           # Get PR metadata
@@ -173,11 +173,14 @@ jobs:
           SEVERITY: 🔴/🟡/🔵
           `;
             
-            const response = await anthropic.messages.create({
+            // Thinking counts towards max_tokens, so a large diff needs room for it
+            // as well as for the review. A limit this high has to be streamed.
+            const response = await anthropic.messages.stream({
               model: 'claude-sonnet-5-5',
-              max_tokens: 16000,
+              max_tokens: 64000,
+              output_config: { effort: 'medium' },
               messages: [{ role: 'user', content: prompt }],
-            });
+            }).finalMessage();
             
             const review = response.content.filter(block => block.type === 'text').map(block => block.text).join('');
             if (!review.trim()) {

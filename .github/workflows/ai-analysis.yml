@@ -169,10 +169,12 @@ jobs:
         uses: actions/github-script@v9
         env:
           ANALYSIS: ${{ steps.analysis.outputs.result }}
+          ANALYSIS_TYPE: ${{ github.event.inputs.analysis_type }}
+          ISSUE_NUMBER: ${{ github.event.inputs.issue_number }}
         with:
           script: |
-            const issueNumber = ${{ github.event.inputs.issue_number }};
-            const analysisType = '${{ github.event.inputs.analysis_type }}';
+            const issueNumber = Number(process.env.ISSUE_NUMBER);
+            const analysisType = process.env.ANALYSIS_TYPE;
             const analysis = process.env.ANALYSIS;
             
             // Create detailed comment with analysis
