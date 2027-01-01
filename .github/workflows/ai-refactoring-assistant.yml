@@ -46,6 +46,9 @@ jobs:
        startsWith(github.event.comment.body, '/refactor') &&
        contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association))
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
 
     steps:
       - name: Checkout Code
@@ -322,12 +325,12 @@ jobs:
               `;
               
               const response = await anthropic.messages.create({
-                model: 'claude-3-opus-20240229',
-                max_tokens: 8000,
+                model: 'claude-sonnet-5-5',
+                max_tokens: 16000,
                 messages: [{ role: 'user', content: prompt }],
               });
               
-              const refactoredContent = response.content[0].text;
+              const refactoredContent = response.content.filter(block => block.type === 'text').map(block => block.text).join('');
               
               // Extract code from response
               const codeMatch = refactoredContent.match(/```(?:\w+)?\n([\s\S]*?)```/);
@@ -366,10 +369,17 @@ jobs:
           
           node refactor-code.js
           
+      # Model-written code runs in a container that gets a copy of the staged files
+      # and nothing else: no token, no git config, no runner process or socket.
       - name: Run Tests
         continue-on-error: true
         run: |
-          npm test || echo "Tests need attention after refactoring"
+          git add -A
+          TREE=$(mktemp -d)
+          git checkout-index --all --prefix="$TREE/"
+          docker run --rm --cap-drop ALL --security-opt no-new-privileges \
+            --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$TREE:/work" -w /work \
+            node:22 sh -ec 'npm install && npm test' || echo "Tests need attention after refactoring"
           
       - name: Format Code
         env:

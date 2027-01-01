@@ -68,9 +68,8 @@ jobs:
             const diff = ${{ steps.diff.outputs.result }};
             
             const message = await anthropic.messages.create({
-              model: 'claude-3-opus-20240229',
-              max_tokens: 2000,
-              temperature: 0.3,
+              model: 'claude-sonnet-5-5',
+              max_tokens: 16000,
               system: `You are a changelog expert reviewer. Review changelog entries for:
                        1. Clarity and user-friendliness
                        2. Proper categorization (Added, Changed, Fixed, etc.)
@@ -94,7 +93,7 @@ jobs:
               }]
             });
             
-            return JSON.parse(message.content[0].text);
+            return JSON.parse(message.content.filter(block => block.type === 'text').map(block => block.text).join(''));
 
       - name: Post review comment
         if: steps.analysis.outputs.result
