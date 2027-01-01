@@ -238,11 +238,17 @@ jobs:
               console.log(`Updated: ${item.file_path}`);
             }
 
+      # Model-written code runs in a container that gets a copy of the staged files
+      # and nothing else: no token, no git config, no runner process or socket.
       - name: Run tests
         if: matrix.task == 'tests'
         run: |
-          npm run test:unit
-          npm run test:integration
+          git add -A
+          TREE=$(mktemp -d)
+          git checkout-index --all --prefix="$TREE/"
+          docker run --rm --cap-drop ALL --security-opt no-new-privileges \
+            --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$TREE:/work" -w /work \
+            node:22.15.0 sh -ec 'npm ci && npm run test:unit && npm run test:integration'
 
       - name: Commit changes
         run: |

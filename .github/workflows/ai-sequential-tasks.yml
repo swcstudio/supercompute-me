@@ -31,8 +31,9 @@ on:
 # Model-written files are untrusted, and running their tests executes them (a
 # package script or a build script is enough). So three jobs share the work:
 #   ai-task-executor  - has the API key, writes a patch, runs none of it
-#   ai-task-tests     - runs the patch with no secrets and a read-only token
-#   ai-task-publisher - has the write token, commits the patch, runs none of it
+#   ai-task-tests     - runs the patch in a container that holds no credentials
+#   ai-task-publisher - has the write token, commits the patch, runs none of it;
+#                       refuses a patch uploaded after its tests started
 permissions:
   contents: read
 
@@ -353,7 +354,8 @@ jobs:
           path: ${{ runner.temp }}/task
           
       # Landing needs test evidence: no suite covering the change holds the task.
-      # This is the last step, so nothing runs after the generated code.
+      # The generated code runs in a container that gets a copy of the tree and
+      # nothing else, so it cannot reach this job's token or artifact credentials.
       - name: Run Tests
         run: |
           PATCH="$RUNNER_TEMP/task/change.patch"
@@ -362,11 +364,17 @@ jobs:
             exit 0
           fi
           git apply --index "$PATCH"
+          TREE=$(mktemp -d)
+          git checkout-index --all --prefix="$TREE/"
+          sandbox() {
+            docker run --rm --cap-drop ALL --security-opt no-new-privileges \
+              --user "$(id -u):$(id -g)" -e HOME=/tmp -e CARGO_HOME=/tmp/cargo \
+              -v "$TREE:/work" -w /work "$1" sh -ec "$2"
+          }
           if [ -f package.json ]; then
-            npm ci
-            npm test
+            sandbox node:22 'npm ci && npm test'
           elif ! git diff --cached --name-only | grep -qv '^crates/'; then
-            cargo test --manifest-path crates/Cargo.toml --workspace --locked
+            sandbox rust:1 'cargo test --manifest-path crates/Cargo.toml --workspace --locked'
           else
             echo "::error::No test suite covers this change"
             exit 1
@@ -409,6 +417,7 @@ jobs:
         id: node
         env:
           TEST_JOB: Test task ${{ strategy.job-index }}
+          WORK_ARTIFACT: task-work-${{ strategy.job-index }}
         run: |
           NODE="$RUNNER_TEMP/task/node.json"
           if [ -f "$NODE" ]; then
@@ -418,15 +427,24 @@ jobs:
           fi
           
           # GitHub's own record of the test job: the tested code cannot write it.
-          TESTS=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?filter=latest&per_page=100" \
-            | jq -rs --arg name "$TEST_JOB" '[.[].jobs[] | select(.name == $name) | .conclusion] | first // "missing"')
-          echo "tests=$TESTS" >> "$GITHUB_OUTPUT"
+          RUN_API="repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          JOB=$(gh api --paginate "$RUN_API/jobs?filter=latest&per_page=100" \
+            | jq -cs --arg name "$TEST_JOB" '[.[].jobs[] | select(.name == $name)] | first // {}')
+          echo "tests=$(jq -r '.conclusion // "missing"' <<< "$JOB")" >> "$GITHUB_OUTPUT"
           
-          if [ -f "$RUNNER_TEMP/task/change.patch" ]; then
-            echo "patch=validated" >> "$GITHUB_OUTPUT"
+          # Artifacts are immutable, so one created before the test job started is
+          # the one that was tested. A later one replaced it. Both times are UTC.
+          UPLOADED=$(gh api "$RUN_API/artifacts?name=$WORK_ARTIFACT" \
+            | jq -r '[.artifacts[].created_at] | max // ""')
+          STARTED=$(jq -r '.started_at // ""' <<< "$JOB")
+          if [ ! -f "$RUNNER_TEMP/task/change.patch" ]; then
+            PATCH=missing
+          elif [ -z "$UPLOADED" ] || [ -z "$STARTED" ] || [[ "$UPLOADED" > "$STARTED" ]]; then
+            PATCH=replaced
           else
-            echo "patch=missing" >> "$GITHUB_OUTPUT"
+            PATCH=validated
           fi
+          echo "patch=$PATCH" >> "$GITHUB_OUTPUT"
           
           gh label create ai-task --force
           gh label create ai-task-held --force
@@ -449,6 +467,10 @@ jobs:
           git config user.email "claude-code[bot]@users.noreply.github.com"
           git checkout -b "$BRANCH"
           git apply --index "$RUNNER_TEMP/task/change.patch"
+          if git diff --cached --name-only --no-renames -z | grep -qzE '^\.github/'; then
+            echo "::error::The patch changes .github; refusing to publish it"
+            exit 1
+          fi
           git commit -m "feat: AI task implementation - $TASK_ID" -m "$DESCRIPTION"
           git push origin "$BRANCH"
           
