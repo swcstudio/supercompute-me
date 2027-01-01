@@ -162,7 +162,7 @@ jobs:
                     Changes: +${file.additions} -${file.deletions}
                     
                     Patch:
-                    ${file.patch.slice(0, 12000)}
+                    ${(file.patch || '').slice(0, 12000)}
                     
                     Provide specific line-by-line feedback where appropriate.`
                   }],

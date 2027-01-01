@@ -84,6 +84,7 @@ jobs:
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         with:
+          result-encoding: string
           script: |
             const OpenAI = require('openai');
             const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
@@ -172,7 +173,7 @@ jobs:
           script: |
             const issueNumber = ${{ github.event.inputs.issue_number }};
             const analysisType = '${{ github.event.inputs.analysis_type }}';
-            const analysis = JSON.parse(process.env.ANALYSIS);
+            const analysis = process.env.ANALYSIS;
             
             // Create detailed comment with analysis
             const comment = `# 🤖 AI ${analysisType.charAt(0).toUpperCase() + analysisType.slice(1)} Analysis

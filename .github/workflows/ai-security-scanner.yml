@@ -184,11 +184,11 @@ jobs:
               try {
                 const response = await anthropic.messages.create({
                   model: 'claude-sonnet-5-5',
-                  max_tokens: 4000,
+                  max_tokens: 16000,
                   messages: [{ role: 'user', content: prompt }],
                 });
                 
-                const responseText = response.content[0].text;
+                const responseText = response.content.filter(block => block.type === 'text').map(block => block.text).join('');
                 
                 // Extract JSON from response
                 const jsonMatch = responseText.match(/\[[\s\S]*\]/);

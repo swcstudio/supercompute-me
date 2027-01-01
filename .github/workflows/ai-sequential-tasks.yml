@@ -27,6 +27,12 @@ on:
 #   held     - an open "AI task held: <key>" issue records why
 # Dispatching the same list again resumes it: gated and landed tasks are
 # skipped, held and blocked ones are tried again.
+#
+# Model-written files are untrusted, and running their tests executes them (a
+# package script or a build script is enough). So three jobs share the work:
+#   ai-task-executor  - has the API key, writes a patch, runs none of it
+#   ai-task-tests     - runs the patch with no secrets and a read-only token
+#   ai-task-publisher - has the write token, commits the patch, runs none of it
 permissions:
   contents: read
 
@@ -69,9 +75,8 @@ jobs:
     needs: task-orchestrator
     runs-on: ubuntu-latest
     permissions:
-      contents: write
-      pull-requests: write
-      issues: write
+      contents: read
+      pull-requests: read
     strategy:
       fail-fast: false
       matrix:
@@ -79,17 +84,17 @@ jobs:
       max-parallel: ${{ needs.task-orchestrator.outputs.strategy == 'sequential' && 1 || 4 }}
     env:
       TASK_JSON: ${{ toJson(matrix.task) }}
-      GH_TOKEN: ${{ github.token }}
-      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          persist-credentials: false
           
       - name: Resolve Task Phase
         id: node
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           # Same key for an id and for the title it was derived from.
           task_key() {
@@ -99,21 +104,17 @@ jobs:
             echo "${slug:0:36}-$hash"
           }
           count_prs() {
-            gh pr list --state "$1" --label "task-$2" --json number -q length
+            gh pr list --state all --limit 1000 --label "task-$2" --json state \
+              | jq --arg state "$1" 'map(select(.state == $state)) | length'
           }
 
           KEY=$(task_key "$(jq -r '.id' <<< "$TASK_JSON")")
           echo "key=$KEY" >> "$GITHUB_OUTPUT"
-          echo "branch=ai-task-$KEY-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
-
-          gh label create ai-task --force
-          gh label create ai-task-held --force
-          gh label create "task-$KEY" --force
 
           PHASE=proposed
           REASON=""
-          MERGED=$(count_prs merged "$KEY")
-          OPEN=$(count_prs open "$KEY")
+          MERGED=$(count_prs MERGED "$KEY")
+          OPEN=$(count_prs OPEN "$KEY")
           if [ "$MERGED" -gt 0 ]; then
             PHASE=landed
           elif [ "$OPEN" -gt 0 ]; then
@@ -122,7 +123,7 @@ jobs:
             DEPENDENCIES=$(jq -r '.dependencies // [] | .[] | tostring' <<< "$TASK_JSON")
             while IFS= read -r DEP; do
               [ -n "$DEP" ] || continue
-              LANDED=$(count_prs merged "$(task_key "$DEP")")
+              LANDED=$(count_prs MERGED "$(task_key "$DEP")")
               if [ "$LANDED" -eq 0 ]; then
                 PHASE=held
                 REASON="dependency has not landed: $DEP"
@@ -131,7 +132,9 @@ jobs:
             done <<< "$DEPENDENCIES"
           fi
           echo "phase=$PHASE" >> "$GITHUB_OUTPUT"
-          echo "reason=$REASON" >> "$GITHUB_OUTPUT"
+          mkdir -p "$RUNNER_TEMP/task"
+          jq -n --arg key "$KEY" --arg phase "$PHASE" --arg reason "$REASON" \
+            '{key: $key, phase: $phase, reason: $reason}' > "$RUNNER_TEMP/task/node.json"
           
       - name: Execute AI Task
         id: execute
@@ -145,7 +148,6 @@ jobs:
           cat > "$RUNNER_TEMP/execute-task.js" << 'EOF'
           const { Anthropic } = require('@anthropic-ai/sdk');
           const fs = require('fs');
-          const { execSync } = require('child_process');
           
           const anthropic = new Anthropic({
             apiKey: process.env.ANTHROPIC_API_KEY,
@@ -188,19 +190,19 @@ jobs:
             
             const response = await anthropic.messages.create({
               model: 'claude-sonnet-5-5',
-              max_tokens: 8000,
+              max_tokens: 16000,
               system: systemPrompt,
               messages: [{ role: 'user', content: taskPrompt }],
             });
             
-            return response.content[0].text;
+            return response.content.filter(block => block.type === 'text').map(block => block.text).join('');
           }
           
           const task = JSON.parse(process.env.TASK_JSON);
           
           executeTask(task)
             .then(result => {
-              fs.writeFileSync(`${process.env.RUNNER_TEMP}/task-execution.json`, JSON.stringify({
+              fs.writeFileSync(`${process.env.RUNNER_TEMP}/task/execution.json`, JSON.stringify({
                 task,
                 result,
                 timestamp: new Date().toISOString(),
@@ -220,7 +222,7 @@ jobs:
           const fs = require('fs');
           const path = require('path');
           
-          const { result } = JSON.parse(fs.readFileSync(`${process.env.RUNNER_TEMP}/task-execution.json`, 'utf8'));
+          const { result } = JSON.parse(fs.readFileSync(`${process.env.RUNNER_TEMP}/task/execution.json`, 'utf8'));
           
           for (const [, name, content] of result.matchAll(/FILE: (.+?)\n```\w*\n([\s\S]*?)```/g)) {
             const file = path.relative(process.cwd(), path.resolve(name.trim()));
@@ -241,23 +243,7 @@ jobs:
             exit 1
           fi
           
-      # Landing needs test evidence: no suite covering the change holds the task.
-      - name: Run Tests
-        id: tests
-        if: steps.node.outputs.phase == 'proposed'
-        env:
-          GH_TOKEN: ''
-        run: |
-          if [ -f package.json ]; then
-            npm ci
-            npm test
-          elif ! git diff --cached --name-only | grep -qv '^crates/'; then
-            cargo test --manifest-path crates/Cargo.toml --workspace --locked
-          else
-            echo "::error::No test suite covers this change"
-            exit 1
-          fi
-          
+      # No generated code runs here: the model only reads the staged diff.
       - name: Validate Changes
         id: validate
         if: steps.node.outputs.phase == 'proposed'
@@ -276,7 +262,7 @@ jobs:
           });
           
           async function validateTask() {
-            const execution = JSON.parse(fs.readFileSync(`${process.env.RUNNER_TEMP}/task-execution.json`, 'utf8'));
+            const execution = JSON.parse(fs.readFileSync(`${process.env.RUNNER_TEMP}/task/execution.json`, 'utf8'));
             const changedFiles = execSync('git diff --cached --name-only').toString().trim().split('\n');
             
             // Staged diff, so new files are included.
@@ -305,16 +291,16 @@ jobs:
             
             const response = await anthropic.messages.create({
               model: 'claude-sonnet-5-5',
-              max_tokens: 2000,
+              max_tokens: 16000,
               messages: [{ role: 'user', content: prompt }],
             });
             
-            return response.content[0].text;
+            return response.content.filter(block => block.type === 'text').map(block => block.text).join('');
           }
           
           validateTask()
             .then(validation => {
-              fs.writeFileSync(`${process.env.RUNNER_TEMP}/task-validation.json`, JSON.stringify({ validation }, null, 2));
+              fs.writeFileSync(`${process.env.RUNNER_TEMP}/task/validation.json`, JSON.stringify({ validation }, null, 2));
               
               // Only an explicit PASS counts; anything else holds the task.
               if (validation.trim().split('\n').pop().trim() !== 'VERDICT: PASS') {
@@ -327,13 +313,134 @@ jobs:
           
           node "$RUNNER_TEMP/validate-task.js"
           
+      # The patch exists only for a change that passed validation.
+      - name: Write Patch
+        if: steps.node.outputs.phase == 'proposed'
+        run: git diff --cached --binary > "$RUNNER_TEMP/task/change.patch"
+          
+      - name: Upload Task Work
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: task-work-${{ strategy.job-index }}
+          overwrite: true
+          path: ${{ runner.temp }}/task
+          
+  ai-task-tests:
+    # The publisher finds each leg's result by this name.
+    name: Test task ${{ strategy.job-index }}
+    needs: [task-orchestrator, ai-task-executor]
+    runs-on: ubuntu-latest
+    if: ${{ !cancelled() && needs.task-orchestrator.result == 'success' }}
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        task: ${{ fromJson(needs.task-orchestrator.outputs.tasks) }}
+      max-parallel: ${{ needs.task-orchestrator.outputs.strategy == 'sequential' && 1 || 4 }}
+    
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          
+      - name: Download Task Work
+        uses: actions/download-artifact@v8
+        with:
+          name: task-work-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/task
+          
+      # Landing needs test evidence: no suite covering the change holds the task.
+      # This is the last step, so nothing runs after the generated code.
+      - name: Run Tests
+        run: |
+          PATCH="$RUNNER_TEMP/task/change.patch"
+          if [ ! -f "$PATCH" ]; then
+            echo "No change to test."
+            exit 0
+          fi
+          git apply --index "$PATCH"
+          if [ -f package.json ]; then
+            npm ci
+            npm test
+          elif ! git diff --cached --name-only | grep -qv '^crates/'; then
+            cargo test --manifest-path crates/Cargo.toml --workspace --locked
+          else
+            echo "::error::No test suite covers this change"
+            exit 1
+          fi
+          
+  ai-task-publisher:
+    needs: [task-orchestrator, ai-task-executor, ai-task-tests]
+    runs-on: ubuntu-latest
+    if: ${{ !cancelled() && needs.task-orchestrator.result == 'success' }}
+    permissions:
+      actions: read
+      contents: write
+      pull-requests: write
+      issues: write
+    strategy:
+      fail-fast: false
+      matrix:
+        task: ${{ fromJson(needs.task-orchestrator.outputs.tasks) }}
+      max-parallel: ${{ needs.task-orchestrator.outputs.strategy == 'sequential' && 1 || 4 }}
+    env:
+      TASK_JSON: ${{ toJson(matrix.task) }}
+      GH_TOKEN: ${{ github.token }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          
+      - name: Download Task Work
+        id: work
+        continue-on-error: true
+        uses: actions/download-artifact@v8
+        with:
+          name: task-work-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/task
+          
+      - name: Read Task Evidence
+        id: node
+        env:
+          TEST_JOB: Test task ${{ strategy.job-index }}
+        run: |
+          NODE="$RUNNER_TEMP/task/node.json"
+          if [ -f "$NODE" ]; then
+            for FIELD in key phase reason; do
+              echo "$FIELD=$(jq -r --arg field "$FIELD" '.[$field]' "$NODE")" >> "$GITHUB_OUTPUT"
+            done
+          fi
+          
+          # GitHub's own record of the test job: the tested code cannot write it.
+          TESTS=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?filter=latest&per_page=100" \
+            | jq -rs --arg name "$TEST_JOB" '[.[].jobs[] | select(.name == $name) | .conclusion] | first // "missing"')
+          echo "tests=$TESTS" >> "$GITHUB_OUTPUT"
+          
+          if [ -f "$RUNNER_TEMP/task/change.patch" ]; then
+            echo "patch=validated" >> "$GITHUB_OUTPUT"
+          else
+            echo "patch=missing" >> "$GITHUB_OUTPUT"
+          fi
+          
+          gh label create ai-task --force
+          gh label create ai-task-held --force
+          
       - name: Create Task PR
         id: pr
-        if: steps.node.outputs.phase == 'proposed'
+        if: >-
+          steps.node.outputs.phase == 'proposed' &&
+          steps.node.outputs.patch == 'validated' &&
+          steps.node.outputs.tests == 'success'
         env:
           KEY: ${{ steps.node.outputs.key }}
-          BRANCH: ${{ steps.node.outputs.branch }}
         run: |
+          BRANCH="ai-task-$KEY-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           TASK_ID=$(jq -r '.id' <<< "$TASK_JSON")
           DESCRIPTION=$(jq -r '.description' <<< "$TASK_JSON")
           TITLE=$(printf 'AI Task: %s - %s' "$TASK_ID" "$DESCRIPTION" | head -n 1 | cut -c1-200)
@@ -341,6 +448,7 @@ jobs:
           git config user.name "Claude Code[bot]"
           git config user.email "claude-code[bot]@users.noreply.github.com"
           git checkout -b "$BRANCH"
+          git apply --index "$RUNNER_TEMP/task/change.patch"
           git commit -m "feat: AI task implementation - $TASK_ID" -m "$DESCRIPTION"
           git push origin "$BRANCH"
           
@@ -354,6 +462,7 @@ jobs:
             echo '````'
           } > "$RUNNER_TEMP/pr-body.md"
           
+          gh label create "task-$KEY" --force
           PR_URL=$(gh pr create \
             --title "$TITLE" \
             --body-file "$RUNNER_TEMP/pr-body.md" \
@@ -371,9 +480,8 @@ jobs:
           NODE_REASON: ${{ steps.node.outputs.reason }}
           PR_URL: ${{ steps.pr.outputs.pr_url }}
           STEP_RESULTS: >-
-            execute=${{ steps.execute.outcome }} apply=${{ steps.apply.outcome }}
-            tests=${{ steps.tests.outcome }} validate=${{ steps.validate.outcome }}
-            pr=${{ steps.pr.outcome }}
+            work=${{ steps.work.outcome }} patch=${{ steps.node.outputs.patch }}
+            tests=${{ steps.node.outputs.tests }} pr=${{ steps.pr.outcome }}
         run: |
           case "$NODE_PHASE" in
             landed|gated) PHASE="$NODE_PHASE"; REASON="" ;;
@@ -419,13 +527,10 @@ jobs:
         with:
           name: task-results-${{ strategy.job-index }}
           overwrite: true
-          path: |
-            ${{ runner.temp }}/task-execution.json
-            ${{ runner.temp }}/task-validation.json
-            ${{ runner.temp }}/task-status-*.json
+          path: ${{ runner.temp }}/task-status-*.json
             
   task-aggregator:
-    needs: [task-orchestrator, ai-task-executor]
+    needs: [task-orchestrator, ai-task-publisher]
     runs-on: ubuntu-latest
     if: always() && needs.task-orchestrator.result == 'success'
     

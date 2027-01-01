@@ -127,11 +127,11 @@ jobs:
             
             const response = await anthropic.messages.create({
               model: 'claude-sonnet-5-5',
-              max_tokens: 8000,
+              max_tokens: 16000,
               messages: [{ role: 'user', content: prompt }],
             });
             
-            return response.content[0].text;
+            return response.content.filter(block => block.type === 'text').map(block => block.text).join('');
           }
           
           async function analyzeCodebase() {
